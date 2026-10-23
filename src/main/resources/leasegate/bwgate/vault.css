@@ -1,0 +1,48 @@
+.vault { -fx-background-color: #f6f8fb; }
+.vault .search { -fx-font-size: 16; -fx-padding: 8 12; -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: #c9d3e3; -fx-background-color: white; }
+.vault .search:focused { -fx-border-color: #175ddc; -fx-border-width: 1.5; }
+.vault .count { -fx-text-fill: #667085; -fx-font-size: 12; }
+.vault .side { -fx-background-color: #eef2f8; -fx-background: #eef2f8; -fx-padding: 0; }
+.vault .side-box { -fx-padding: 10 6 10 6; -fx-background-color: #eef2f8; }
+.vault .side-head { -fx-text-fill: #8a94a6; -fx-font-size: 10; -fx-font-weight: bold; -fx-padding: 10 8 3 8; }
+.vault .filter { -fx-padding: 4 8; -fx-background-radius: 6; -fx-text-fill: #26324a; -fx-font-size: 12.5; -fx-cursor: hand; }
+.vault .filter:hover { -fx-background-color: #dde5f2; }
+.vault .filter.active { -fx-background-color: #175ddc; -fx-text-fill: white; }
+.vault .filter-count { -fx-text-fill: #8a94a6; -fx-font-size: 11; }
+.vault .filter.active .filter-count { -fx-text-fill: #dbe6fb; }
+.vault .items { -fx-background-color: white; -fx-background-insets: 0; -fx-padding: 0; -fx-border-color: #e3e8f0; -fx-border-width: 0 1 0 1; }
+.vault .items .list-cell { -fx-padding: 7 10; -fx-background-color: white; -fx-border-color: transparent transparent #f0f2f6 transparent; }
+.vault .items .list-cell:filled:hover { -fx-background-color: #f3f6fc; }
+.vault .items .list-cell:filled:selected { -fx-background-color: #175ddc; -fx-border-color: transparent transparent #175ddc transparent; }
+.vault .cell-name { -fx-font-size: 13.5; -fx-font-weight: bold; -fx-text-fill: #1d2433; }
+.vault .cell-sub { -fx-font-size: 11.5; -fx-text-fill: #667085; }
+.vault .tag { -fx-font-size: 10; -fx-text-fill: #4a5a78; -fx-background-color: #eef2f8; -fx-background-radius: 8; -fx-padding: 1 7; }
+.vault .star { -fx-text-fill: #e0a100; -fx-font-size: 13; }
+.vault .avatar-text { -fx-font-weight: bold; -fx-fill: white; }
+.vault .detail { -fx-background-color: #f6f8fb; -fx-background: #f6f8fb; }
+.vault .detail-box { -fx-padding: 18 22; }
+.vault .detail-name { -fx-font-size: 20; -fx-font-weight: bold; -fx-text-fill: #1d2433; }
+.vault .detail-where { -fx-font-size: 12; -fx-text-fill: #667085; }
+.vault .card { -fx-background-color: white; -fx-background-radius: 10; -fx-border-color: #e3e8f0; -fx-border-radius: 10; -fx-padding: 4 0; }
+.vault .row { -fx-padding: 8 14; -fx-cursor: hand; }
+.vault .row:hover { -fx-background-color: #f3f6fc; }
+.vault .row-sep { -fx-border-color: #f0f2f6 transparent transparent transparent; }
+.vault .row-label { -fx-font-size: 10.5; -fx-text-fill: #8a94a6; -fx-font-weight: bold; }
+.vault .row-value { -fx-font-size: 14; -fx-text-fill: #1d2433; }
+.vault .row-value.secret { -fx-font-family: "Consolas", monospace; -fx-font-size: 14.5; }
+.vault .row-key { -fx-font-size: 10.5; -fx-text-fill: #175ddc; -fx-font-weight: bold; }
+.vault .totp { -fx-font-family: "Consolas", monospace; -fx-font-size: 20; -fx-font-weight: bold; -fx-text-fill: #175ddc; }
+.vault .totp-left { -fx-font-size: 11; -fx-text-fill: #667085; }
+.vault .notes { -fx-font-size: 13; -fx-text-fill: #1d2433; }
+.vault .muted { -fx-font-size: 11; -fx-text-fill: #8a94a6; }
+.vault .empty { -fx-font-size: 14; -fx-text-fill: #8a94a6; }
+.vault .status { -fx-font-size: 11.5; -fx-text-fill: #2e7d32; -fx-font-weight: bold; }
+.vault .hint { -fx-font-size: 10.5; -fx-text-fill: #8a94a6; }
+.vault .bottom { -fx-padding: 8 14 10 14; -fx-background-color: white; -fx-border-color: #e3e8f0 transparent transparent transparent; }
+.vault .items .list-cell:empty { -fx-border-color: transparent; }
+.vault .items .scroll-bar:horizontal { -fx-opacity: 0; -fx-pref-height: 0; }
+.vault .items .list-cell:filled:selected .cell-name { -fx-text-fill: white; }
+.vault .items .list-cell:filled:selected .cell-sub { -fx-text-fill: #dbe6fb; }
+.vault .items .list-cell:filled:selected .tag { -fx-text-fill: white; -fx-background-color: rgba(255,255,255,0.22); }
+.vault .items .list-cell:filled:selected .star { -fx-text-fill: #ffd54a; }
+.vault .items .list-cell:filled:selected:hover { -fx-background-color: #1452c4; }

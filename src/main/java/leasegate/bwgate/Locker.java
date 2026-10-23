@@ -43,7 +43,7 @@ final class Locker {
     synchronized void lock(String why) {
         if (!account.open() && !settings.logoutOnTimeout()) return;
         revokeAll.run();
-        vault.forget();
+        if (settings.logoutOnTimeout()) vault.forgetAll(); else vault.forget();
         if (settings.logoutOnTimeout()) account.logout(); else account.lock();
         Places.log((settings.logoutOnTimeout() ? "logged out: " : "locked: ") + why);
         onLocked.accept(why);
@@ -68,10 +68,16 @@ final class Locker {
         touch();
     }
 
+    /// The idle clock starts again whenever the vault opens, however it was opened: without this a
+    /// vault unlocked after a long idle stretch was locked again on the next poll.
     void watch() {
+        var wasOpen = account.open();
         while (true) {
             try { Thread.sleep(POLL); } catch (InterruptedException e) { return; }
-            if (!account.open()) continue;
+            var open = account.open();
+            if (open && !wasOpen) touch();
+            wasOpen = open;
+            if (!open) continue;
             if (settings.isLockOnSystemLock() && SystemLock.locked()) { lock("Windows was locked"); continue; }
             var idle = settings.getLockAfterMinutes();
             if (idle > 0 && Instant.now().isAfter(lastUse.plus(Duration.ofMinutes(idle)))) lock("no request for " + idle + " min");

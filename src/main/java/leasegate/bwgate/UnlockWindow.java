@@ -35,7 +35,10 @@ final class UnlockWindow {
             var c = code.getText().isBlank() ? null : code.getText().trim();
             Thread.ofPlatform().daemon().start(() -> {
                 LoginResult r;
-                try { r = account.unlock(pw, c == null ? null : provider[0], c); }
+                try {
+                    r = BwApi.reporting(msg -> Platform.runLater(() -> status.setText(msg.isEmpty() ? "checking…" : msg)),
+                        () -> account.unlock(pw, c == null ? null : provider[0], c));
+                }
                 catch (RuntimeException e) { r = new LoginResult.Refused(e.getMessage()); }
                 var done = r;
                 Platform.runLater(() -> {

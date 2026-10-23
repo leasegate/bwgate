@@ -14,14 +14,16 @@ bwgate is a [leasegate](https://github.com/leasegate/leasegate) gate in front of
 
 ## Setup
 
-1. `~/leasegate/bwgate/settings.toml`:
+1. Start `bwgate.exe`. On a fresh machine it first asks which server (your Vaultwarden, or Bitwarden's cloud: F3 US, F4 EU) and which email, checks them with the server, and saves them to `~/leasegate/bwgate/settings.toml`. "Account and settings…" in the tray changes them later.
+2. Log in with your master password, plus the code if your account has a second factor.
 
-   ```toml
-   server = 'https://vault.example.org'
-   email  = 'you@example.org'
-   ```
+## The vault window
 
-2. Start `bwgate.exe` (the tray) and log in with your master password, plus the code if your account has a second factor.
+Press **Win+'** anywhere (or "Search the vault…" in the tray). If the vault is locked, the unlock window comes first. Type to search, move with the arrows, and press Enter to copy the password and close the window. F3 copies the username, F4 the password, F5 the authenticator code, F6 opens the site. Hold F9 to see secrets. F7 syncs, F8 locks, and Esc clears the search, then closes. A click on any row copies its value. Copies are kept out of Windows' clipboard history and cloud clipboard, and are cleared after 30 s.
+
+A plain word matches the name, username, site, folder or organisation. Narrow the search with `d:` (domain), `u:` (username), `f:` (folder), `o:` (organisation), `t:` (`login`, `card`, `identity`, `note`, `ssh`) and `n:` (name). `is:fav`, `has:totp`, `has:uri`, `has:password` and `has:notes` test a flag. `f:none` finds items in no folder, `o:none` your own vault, `-word` excludes, and `"two words"` keeps a phrase together. The column on the left writes these filters for you.
+
+Items set to "master password re-prompt" ask for it again before their secrets show. The window holds what it decrypted only while it is open. It is rebuilt each time it opens, and a lock closes it. The key is `hotkey` in the settings.
 
 ## Use
 

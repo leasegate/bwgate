@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import com.fasterxml.jackson.databind.JsonNode;
+
 import static leasegate.bwgate.J.*;
 
 /// The vault as the server last sent it: items with their names and folders decrypted (so they can
@@ -25,6 +27,7 @@ public final class BwVault {
     volatile List<Collection> collections = List.of();
     volatile Map<String, SymKey> orgKeysById = Map.of();
     volatile Instant syncedAt = Instant.EPOCH;
+    JsonNode encrypted;
 
     public BwVault(BwAccount account) { this.account = account; }
 
@@ -34,6 +37,23 @@ public final class BwVault {
         account.fresh();
         var a = account.api.get("/api/sync?excludeDomains=true");
         if (!a.ok()) throw new IllegalStateException("sync failed: HTTP " + a.status());
+        load(a.body());
+        encrypted = a.body();
+        syncedAt = Instant.now();
+    }
+
+    /// After an unlock: the vault as the last sync sent it, decrypted again with no server call, so it
+    /// lists at once even when the server is slow. Still counts as stale, so the next `sync(false)`
+    /// asks the server. False when there is nothing kept (never synced, or logged out).
+    public synchronized boolean reload() {
+        if (!account.open() || encrypted == null) return false;
+        load(encrypted);
+        syncedAt = Instant.EPOCH;
+        return true;
+    }
+
+    void load(JsonNode body) {
+        var a = new BwApi.Answer(200, body);
         var user = account.userKey();
         var orgKeys = new HashMap<String, SymKey>();
         var names = new HashMap<String, String>();
@@ -79,7 +99,6 @@ public final class BwVault {
         folders = Map.copyOf(fs);
         orgs = Map.copyOf(names);
         skipped = List.copyOf(problems);
-        syncedAt = Instant.now();
     }
 
     /// Organisation id to name, and what the last sync could not open (never a secret: ids and reasons).
@@ -107,7 +126,14 @@ public final class BwVault {
 
     public String orgName(Item i) { return i.orgId() == null ? null : orgs.getOrDefault(i.orgId(), i.orgId()); }
 
-    /// On lock: every decrypted name and item key goes, along with the keys themselves.
+    /// On log-out: also the server's last answer, ciphertext though it is.
+    public synchronized void forgetAll() {
+        forget();
+        encrypted = null;
+    }
+
+    /// On lock: every decrypted name and item key goes, along with the keys themselves. The server's
+    /// last answer stays: it is ciphertext that only the vault key opens (`reload`).
     public synchronized void forget() {
         items = List.of();
         folders = Map.of();
