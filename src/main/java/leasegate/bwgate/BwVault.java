@@ -28,6 +28,8 @@ public final class BwVault {
     volatile Map<String, SymKey> orgKeysById = Map.of();
     volatile Instant syncedAt = Instant.EPOCH;
     JsonNode encrypted;
+    /// The account's user id, which Vaultwarden 1.37.5+ requires as `encryptedFor` on every item sent to it.
+    volatile String userId;
 
     public BwVault(BwAccount account) { this.account = account; }
 
@@ -54,6 +56,7 @@ public final class BwVault {
 
     void load(JsonNode body) {
         var a = new BwApi.Answer(200, body);
+        userId = str(at(body, "profile"), "id");
         var user = account.userKey();
         var orgKeys = new HashMap<String, SymKey>();
         var names = new HashMap<String, String>();

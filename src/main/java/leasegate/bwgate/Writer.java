@@ -24,6 +24,7 @@ public final class Writer {
     public Item create(String folder, String name, Map<String, String> values, Collection col) {
         var key = col == null ? vault.account.userKey() : vault.orgKey(col.orgId());
         var body = M.createObjectNode().put("type", 1).put("name", EncString.encrypt(name, key)).put("favorite", false).put("reprompt", 0);
+        body.put("encryptedFor", vault.userId);
         if (col == null) body.putNull("organizationId"); else body.put("organizationId", col.orgId());
         if (folder != null) body.put("folderId", vault.folderId(folder).orElseGet(() -> newFolder(folder)));
         else body.putNull("folderId");
@@ -43,6 +44,7 @@ public final class Writer {
     public Item edit(Item i, Map<String, String> values) {
         var body = (ObjectNode) i.raw().deepCopy();
         body.put("lastKnownRevisionDate", str(i.raw(), "revisionDate"));
+        body.put("encryptedFor", vault.userId);
         values.forEach((k, v) -> set(body, k, v, i.key()));
         var a = vault.account.api.put("/api/ciphers/" + i.id(), body);
         if (!a.ok()) throw new IllegalStateException("the server refused the edit: HTTP " + a.status() + " " + a.body());
