@@ -175,6 +175,7 @@ final class VaultWindow {
     }
 
     void keys(KeyEvent e) {
+        if (list == null) return;   // Esc just closed the window: this is the same key event, still on its way
         var sm = list.getSelectionModel();
         var n = list.getItems().size();
         var step = switch (e.getCode()) { case DOWN -> 1; case UP -> -1; case PAGE_DOWN -> 10; case PAGE_UP -> -10; default -> 0; };
