@@ -234,5 +234,66 @@
                 </plugins>
             </build>
         </profile>
+        <!-- The GraalVM shared library jr runs in its own process: target/bwgate.dll (built in CI). -->
+        <profile>
+            <id>native</id>
+            <dependencies>
+                <dependency><groupId>us.hebi.graalvm</groupId><artifactId>jfx-static-feature</artifactId><version>1.1.1</version></dependency>
+                <dependency><groupId>us.hebi.graalvm</groupId><artifactId>jfx-static-libs</artifactId><version>27-2</version><scope>runtime</scope></dependency>
+                <dependency><groupId>org.graalvm.sdk</groupId><artifactId>nativeimage</artifactId><version>25.0.4.1.1</version><scope>provided</scope></dependency>
+            </dependencies>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>build-helper-maven-plugin</artifactId>
+                        <version>3.6.0</version>
+                        <executions><execution>
+                            <phase>generate-sources</phase>
+                            <goals><goal>add-source</goal></goals>
+                            <configuration><sources><source>src/native/java</source></sources></configuration>
+                        </execution></executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.graalvm.buildtools</groupId>
+                        <artifactId>native-maven-plugin</artifactId>
+                        <version>1.1.18</version>
+                        <executions><execution><id>build-native</id><phase>package</phase><goals><goal>compile-no-fork</goal></goals></execution></executions>
+                        <configuration>
+                            <imageName>bwgate</imageName>
+                            <sharedLibrary>true</sharedLibrary>
+                            <metadataRepository><enabled>false</enabled></metadataRepository>
+                            <buildArgs>
+                                <buildArg>-Os</buildArg>
+                                <buildArg>-march=compatibility</buildArg>
+                                <buildArg>-H:+UnlockExperimentalVMOptions</buildArg>
+                                <buildArg>-H:+SharedArenaSupport</buildArg>
+                                <buildArg>-H:-UnlockExperimentalVMOptions</buildArg>
+                                <buildArg>--enable-native-access=ALL-UNNAMED</buildArg>
+                                <buildArg>-R:MaxHeapSize=96m</buildArg>
+                            </buildArgs>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <!-- The exe offers the native library when CI has put one in build/native; without it the jar runs. -->
+        <profile>
+            <id>jrnative</id>
+            <activation><file><exists>build/native/bwgate.dll</exists></file></activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>io.github.jarrunner</groupId>
+                        <artifactId>jr-maven-plugin</artifactId>
+                        <configuration>
+                            <nativeLibraries>
+                                <nativeLibrary><platform>windows-x86_64</platform><file>${project.basedir}/build/native/bwgate.dll</file></nativeLibrary>
+                            </nativeLibraries>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
     </profiles>
 </project>

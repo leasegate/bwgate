@@ -53,7 +53,7 @@ final class UnlockWindow {
                             code.requestFocus();
                             status.setText("second factor needed (" + (provider[0] == 0 ? "authenticator app" : provider[0] == 1 ? "email" : "provider " + provider[0]) + "): type the code");
                         }
-                        case LoginResult.Refused no -> { status.setText(no.message()); password.input().selectAll(); password.requestFocus(); }
+                        case LoginResult.Refused no -> { Places.log("login refused: " + no.message()); status.setText(no.message()); password.input().selectAll(); password.requestFocus(); }
                     }
                 });
             });
