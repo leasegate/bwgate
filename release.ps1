@@ -59,6 +59,8 @@ $src = Join-Path $work 'src'
 New-Item -ItemType Directory -Path $src | Out-Null
 tar -xf $tar -C $src
 if ($LASTEXITCODE -ne 0) { throw 'tar failed' }
+# CI builds the native library before this script; git archive leaves it out, so it is copied in.
+if (Test-Path build\native) { New-Item -ItemType Directory -Force (Join-Path $src 'build') | Out-Null; Copy-Item build\native (Join-Path $src 'build') -Recurse }
 
 # -Djrexe.version names the exe's own version; -Djrexe.channel keeps a beta off the stable channel;
 # -Djr.updateMergeFrom keeps the releases and channels already in the site's update file.

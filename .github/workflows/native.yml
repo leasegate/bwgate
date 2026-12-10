@@ -4,6 +4,10 @@ on:
   push:
     branches: [jr110-native]
   workflow_dispatch:
+    inputs:
+      version: { description: "publish this version as a stable release", required: false }
+permissions:
+  contents: write
 jobs:
   windows:
     runs-on: windows-latest
@@ -52,3 +56,24 @@ jobs:
             target/jr/release/
             build/smoke/
             build/agent/
+      - name: Release
+        if: inputs.version != ''
+        shell: pwsh
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          git clone -q --depth 1 https://github.com/leasegate/leasegate.github.io.git ../leasegate.github.io
+          git checkout -q -- .
+          git clean -fdq -- '*native-image*'
+          ./release.ps1 -Version ${{ inputs.version }} -Publish
+          New-Item -ItemType Directory -Force build/site | Out-Null
+          Copy-Item ../leasegate.github.io/bwgate/update/*.json build/site/
+          Invoke-WebRequest "https://github.com/$env:GITHUB_REPOSITORY/releases/download/v${{ inputs.version }}/bwgate.exe" -OutFile "$env:RUNNER_TEMP/bwgate.exe"
+          $env:JR_NATIVE_CACHE_DIR = "$env:RUNNER_TEMP/fresh-native"
+          $p = Start-Process "$env:RUNNER_TEMP/bwgate.exe" "status" -Wait -PassThru -RedirectStandardOutput build/site/fresh-out.txt -RedirectStandardError build/site/fresh-err.txt
+          Get-Content build/site/fresh-out.txt, build/site/fresh-err.txt
+          "exit $($p.ExitCode)"
+          if (-not (Get-ChildItem $env:JR_NATIVE_CACHE_DIR -Recurse -Filter *.dll)) { throw 'the released exe did not fetch its native library' }
+          if (Select-String -Quiet 'Exception|UnsatisfiedLinkError' build/site/fresh-err.txt) { throw 'the released exe failed' }
+      - uses: actions/upload-artifact@v4
+        if: inputs.version != ''
+        with: { name: bwgate-site, path: build/site/ }
