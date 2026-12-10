@@ -267,7 +267,6 @@
                                 <buildArg>-Os</buildArg>
                                 <buildArg>-march=compatibility</buildArg>
                                 <buildArg>--features=leasegate.bwgate.nativeimage.ReflectOwn</buildArg>
-                                <buildArg>-H:IncludeResources=(leasegate|cdpai|littlejlib)/.*\.(png|ico|svg|css|properties|json|txt)$</buildArg>
                                 <buildArg>-H:+UnlockExperimentalVMOptions</buildArg>
                                 <buildArg>-H:+SharedArenaSupport</buildArg>
                                 <buildArg>-H:-UnlockExperimentalVMOptions</buildArg>
