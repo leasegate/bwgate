@@ -60,7 +60,7 @@ function Run($appArgs, $label) {
     $p
 }
 # One CLI verb. -Window: an approval window is expected and approved with F2. -Retype: then the passphrase.
-function Cli([string[]]$verb, [switch]$Retype, [int]$exit = 0) {
+function Bw([string[]]$verb, [switch]$Retype, [int]$exit = 0) {
     $script:n++
     $label = 'cli{0:d2}-{1}' -f $script:n, $verb[0]
     $p = Run $verb $label
@@ -87,21 +87,21 @@ try {
     Front "$pass{ENTER}" 10; Shot 'unlocked'
     Expect (Get-Content "$bwhome\bwgate.log" -Raw) 'started and logged in' 'unlocked with the master password'
 
-    Expect (Cli 'status') '"items"\s*:\s*3' 'status'
-    Expect (Cli 'generate', '30') '\S{30}' 'generate'
-    Expect (Cli 'list') 'Work/GitHub' 'list'
-    Expect (Cli 'get', 'GitHub', 'username') 'alice@example\.org' 'get a plain field'
-    Expect (Cli 'get', 'GitHub', 'password', '--show') 'correct-Horse-7' 'get a secret with --show'
-    Expect (Cli 'get', 'GitHub') 'hidden' 'get an item, secrets hidden'
-    $null = Cli 'clip', 'Mail'
-    Expect (Cli 'exec', '--env', 'X=GitHub:password', '--', 'cmd', '/c', 'echo', '%X%') 'correct-Horse-7' 'exec'
-    Expect (Cli 'collections') 'Shared' 'collections (organisation key through RSA)'
-    $null = Cli 'create', 'Fresh', 'Made', 'username=bob', '--generate=20'
-    $null = Cli 'create', '-', 'Teamitem', 'username=carol', '--collection', 'Team/Shared'
-    $null = Cli 'edit', 'GitHub', 'username=alice2'
-    Expect (Cli 'get', 'GitHub', 'username') 'alice2' 'edit took'
-    Expect (Cli 'list') 'Teamitem.*organisation Team' 'the organisation item is listed'
-    $null = Cli 'trash', 'Old' -Retype
+    Expect (Bw 'status') '"items"\s*:\s*3' 'status'
+    Expect (Bw 'generate', '30') '\S{30}' 'generate'
+    Expect (Bw 'list') 'Work/GitHub' 'list'
+    Expect (Bw 'get', 'GitHub', 'username') 'alice@example\.org' 'get a plain field'
+    Expect (Bw 'get', 'GitHub', 'password', '--show') 'correct-Horse-7' 'get a secret with --show'
+    Expect (Bw 'get', 'GitHub') 'hidden' 'get an item, secrets hidden'
+    $null = Bw 'clip', 'Mail'
+    Expect (Bw 'exec', '--env', 'X=GitHub:password', '--', 'cmd', '/c', 'echo', '%X%') 'correct-Horse-7' 'exec'
+    Expect (Bw 'collections') 'Shared' 'collections (organisation key through RSA)'
+    $null = Bw 'create', 'Fresh', 'Made', 'username=bob', '--generate=20'
+    $null = Bw 'create', '-', 'Teamitem', 'username=carol', '--collection', 'Team/Shared'
+    $null = Bw 'edit', 'GitHub', 'username=alice2'
+    Expect (Bw 'get', 'GitHub', 'username') 'alice2' 'edit took'
+    Expect (Bw 'list') 'Teamitem.*organisation Team' 'the organisation item is listed'
+    $null = Bw 'trash', 'Old' -Retype
 
     Keys '^%b' 5; Shot 'vault'
     Keys 'Mail' 2; Shot 'vault-search'
@@ -116,7 +116,7 @@ try {
     Keys '^%b' 6; Shot 'unlock-again'
     Keys "$pass{ENTER}" 8; Shot 'vault-again'
     Keys '{ESC}' 1; Keys '{ESC}' 8
-    Expect (Cli 'status') '"locked"\s*:\s*false' 'unlocked again'
+    Expect (Bw 'status') '"locked"\s*:\s*false' 'unlocked again'
 
     [Win]::TrayMenu($script:app.Id, 700, 500); Start-Sleep 4; Shot 'tray-menu'
     Keys '{ESC}' 2
