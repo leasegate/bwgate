@@ -40,7 +40,7 @@ public class VaultWindowTrial extends Application {
         var gate = PassphraseGate.external("trial"::equals);
         gate.unlock("trial");
         var locker = new Locker(settings, vault.account, vault, () -> {}, () -> false);
-        var w = new VaultWindow(brand, vault, locker, gate);
+        var w = new VaultWindow(brand, vault, locker, gate, java.util.Map.of());
         if (args.isEmpty() || args.getFirst().equals("live")) {
             Hotkey.listen("Win+'", () -> { System.out.println("hotkey pressed"); w.toggle(); }, why -> System.out.println("hotkey: " + why));
             System.out.println("live: press Win+'");
