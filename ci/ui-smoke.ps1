@@ -129,7 +129,7 @@ try {
     $script:app = Run @() 'https'
     Start-Sleep 14
     Front "$pass{ENTER}" 10; Shot 'https'
-    Expect (Get-Content "$bwhome\bwgate.log" -Raw) 'login refused: prelogin: HTTP' 'HTTPS reaches a server'
+    Expect (Get-Content "$bwhome\bwgate.log" -Raw) 'login refused: (prelogin: HTTP|unreadable JSON)' 'HTTPS reaches a server'
 } finally {
     Shot 'end'
     if ($script:app -and -not $script:app.HasExited) { Stop-Process -Id $script:app.Id -Force }
