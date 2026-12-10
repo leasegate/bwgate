@@ -2,6 +2,7 @@ package leasegate.bwgate;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
@@ -36,6 +37,7 @@ final class VaultWindow {
     final BwVault vault;
     final Locker locker;
     final PassphraseGate gate;
+    final Map<String, String> managed;
     GateFrame frame;
     TextField search;
     ListView<Entry> list;
@@ -48,11 +50,26 @@ final class VaultWindow {
     final VaultActions act = new VaultActions(this);
     boolean maximized;
 
-    VaultWindow(Brand brand, BwVault vault, Locker locker, PassphraseGate gate) {
+    VaultWindow(Brand brand, BwVault vault, Locker locker, PassphraseGate gate, Map<String, String> managed) {
         this.brand = brand;
         this.vault = vault;
         this.locker = locker;
         this.gate = gate;
+        this.managed = managed;
+    }
+
+    /// F10 / the legend button: unlock the Bitwarden extension in the managed browser profiles that
+    /// are open, each with its credential item from this vault. Off the FX thread (it drives cdpg).
+    void unlockBrowsers() {
+        if (managed == null || managed.isEmpty()) { say("no browser profiles set — add [browserProfiles] to settings.toml", Parts.AMBER); return; }
+        locker.touch();
+        say("unlocking browser Bitwarden in open profiles…", Parts.GREY);
+        Thread.ofPlatform().daemon().start(() -> {
+            try {
+                var lines = new BrowserUnlock(vault, managed).unlockActive();
+                Platform.runLater(() -> say(String.join("   ·   ", lines), Parts.GREEN));
+            } catch (RuntimeException e) { Platform.runLater(() -> say("browser unlock failed: " + e.getMessage(), Parts.RED)); }
+        });
     }
 
     /// The key: opens the window (after the unlock window when locked), or closes it when it is
@@ -137,6 +154,7 @@ final class VaultWindow {
             .bind(KeyCode.F6, "Open site", brand.color(), act::openSite)
             .bind(KeyCode.F7, "Sync", Parts.GREY, () -> act.sync(true))
             .bind(KeyCode.F8, "Lock", Parts.GREY, () -> locker.lock("locked from the vault window"))
+            .bind(KeyCode.F10, "Unlock browsers", brand.color(), this::unlockBrowsers)
             .bind(KeyCode.F11, "Maximize", Parts.GREY, () -> frame.toggleMaximized())
             .bind(KeyCode.ESCAPE, "Close", "#555", () -> { if (search.getText().isEmpty()) close(); else search.clear(); });
         keys.bar.getChildren().add(Parts.button("F9 hold  Show", Parts.GREY, () -> { if (reveal()) detail.reveal(!detail.revealed); }));

@@ -25,6 +25,10 @@ public final class Settings extends Settings_A {
     /// for the ones that resize, such as the vault window.
     String windows = "glow";
     String resizableWindows = "native";
+    /// Browser profiles whose Bitwarden extension bwgate may unlock, each mapped to the vault item
+    /// (login) holding that profile's Bitwarden credentials. A profile not listed here is never
+    /// touched; a profile on a different Bitwarden account simply names a different item. `[browserProfiles]`.
+    java.util.Map<String, String> browserProfiles = new java.util.LinkedHashMap<>();
 
     public boolean logoutOnTimeout() { return "logout".equalsIgnoreCase(timeoutAction); }
 
@@ -52,6 +56,7 @@ public final class Settings extends Settings_A {
         m.put("hotkey", hotkey);
         m.put("windows", windows);
         m.put("resizableWindows", resizableWindows);
+        if (browserProfiles != null && !browserProfiles.isEmpty()) m.put("browserProfiles", browserProfiles);
         try {
             Files.createDirectories(file.getParent());
             Files.writeString(file, TOML.writeValueAsString(m));
@@ -68,6 +73,7 @@ public final class Settings extends Settings_A {
         s.hotkey = hotkey;
         s.windows = windows;
         s.resizableWindows = resizableWindows;
+        s.browserProfiles = new java.util.LinkedHashMap<>(browserProfiles);
         return s;
     }
 }

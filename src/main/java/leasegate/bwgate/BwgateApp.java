@@ -62,7 +62,7 @@ public final class BwgateApp extends Application {
 
         var tray = new TrayShell<>(stage, engine, gate, brand,
             () -> account.open() ? vault.items().size() + " item(s) · " + engine.activeGrants().size() + " approval(s)" : "locked");
-        var window = new VaultWindow(brand, vault, locker, gate);
+        var window = new VaultWindow(brand, vault, locker, gate, settings.getBrowserProfiles());
         locker.onLocked = why -> { tray.notify("locked: " + why); Platform.runLater(window::close); };
         Hotkey.listen(settings.getHotkey(), window::toggle, why -> Platform.runLater(() -> tray.notify(why)));
         tray.addItem(TrayShell.item("Search the vault…   " + settings.getHotkey(), window::toggle))
@@ -71,6 +71,7 @@ public final class BwgateApp extends Application {
                 try { locker.ensureOpen(); vault.sync(true); tray.notify(vault.items().size() + " items"); }
                 catch (RuntimeException e) { tray.notify("sync failed: " + e.getMessage()); }
             })))
+            .addItem(TrayShell.item("Unlock browser Bitwarden (open profiles)", () -> unlockBrowsers(tray, locker)))
             .addItem(TrayShell.item("Account and settings…", () -> changeSettings(brand)))
             .describe("guards the Bitwarden vault", "https://github.com/leasegate/bwgate")
             .quit("Quit bwgate (the vault key is forgotten; requests stop until it starts again)", account::close)
@@ -84,6 +85,18 @@ public final class BwgateApp extends Application {
         Thread.ofPlatform().daemon().start(() -> {
             try { vault.sync(true); }
             catch (RuntimeException e) { Platform.runLater(() -> tray.notify("sync failed: " + e.getMessage())); }
+        });
+    }
+
+    /// From the tray: unlock the Bitwarden extension in the managed browser profiles that are open,
+    /// each with its credential item from the vault. Off the FX thread; the outcome goes to the tray.
+    void unlockBrowsers(TrayShell<BwScope> tray, Locker locker) {
+        Thread.ofPlatform().daemon().start(() -> {
+            try {
+                locker.ensureOpen();
+                var lines = new BrowserUnlock(vault, settings.getBrowserProfiles()).unlockActive();
+                tray.notify(String.join("\n", lines));
+            } catch (RuntimeException e) { tray.notify("browser unlock failed: " + e.getMessage()); }
         });
     }
 

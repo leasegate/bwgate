@@ -197,7 +197,7 @@
                     <plugin>
                         <groupId>io.github.jarrunner</groupId>
                         <artifactId>jr-maven-plugin</artifactId>
-                        <version>1.6.0</version>
+                        <version>1.10.0</version>
                         <executions>
                             <execution><goals><goal>exe</goal></goals></execution>
                         </executions>
