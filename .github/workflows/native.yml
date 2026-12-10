@@ -32,6 +32,15 @@ jobs:
       - name: Drive the tray on the JVM, tracing what native-image must be told
         shell: pwsh
         run: ./ci/ui-smoke.ps1 -Name jvm
+      - name: List every native call the sources declare
+        shell: pwsh
+        run: |
+          mvn -B -q dependency:copy "-Dartifact=io.github.cdpai:cdpai-curlimpersonate:1.0:jar:sources" "-DoutputDirectory=build/scan" -N
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          New-Item -ItemType Directory -Force build/scan/curl | Out-Null
+          tar -xf (Get-ChildItem build/scan/*.jar).FullName -C build/scan/curl
+          java ci/ForeignScan.java src/main/resources/META-INF/native-image/scanned/reachability-metadata.json src "$env:RUNNER_TEMP/leasegate" build/scan/curl
+          if ($LASTEXITCODE -ne 0) { exit 1 }
       - name: Build the native library
         shell: pwsh
         run: |
