@@ -1,7 +1,5 @@
 package leasegate.bwgate;
 
-import java.awt.Desktop;
-import java.net.URI;
 import java.time.Instant;
 
 import javafx.application.Platform;
@@ -55,7 +53,7 @@ final class VaultActions {
         if (!u.startsWith("http://") && !u.startsWith("https://")) { w.say("not a web address: " + u, Parts.AMBER); return; }
         var target = u;
         Thread.ofPlatform().daemon().start(() -> {
-            try { Desktop.getDesktop().browse(URI.create(target)); }
+            try { leasegate.ui.WebLinks.browse(target); }
             catch (Exception x) { Platform.runLater(() -> w.say("cannot open " + target + ": " + x.getMessage(), Parts.RED)); }
         });
         w.say("opened " + e.hosts().getFirst(), Parts.GREEN);

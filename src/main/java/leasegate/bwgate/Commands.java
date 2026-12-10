@@ -1,8 +1,5 @@
 package leasegate.bwgate;
 
-import java.awt.Toolkit;
-import java.awt.datatransfer.DataFlavor;
-import java.awt.datatransfer.StringSelection;
 import java.util.ArrayList;
 import java.util.Set;
 
@@ -45,12 +42,24 @@ final class Commands {
     static int clip(Args a) throws Exception {
         var field = a.word(1) == null ? "password" : a.word(1);
         var value = pick(fetch(a, a.word(0), field), field);
-        var cb = Toolkit.getDefaultToolkit().getSystemClipboard();
-        cb.setContents(new StringSelection(value), null);
+        // Windows: kept out of the clipboard history, and cleared only if nothing was copied since. Elsewhere: a Mac's pbcopy.
+        int seq = 0;
+        try { if (Hotkey.WINDOWS) seq = WinClipboard.put(value); else pbcopy(value); }
+        catch (Throwable t) { throw new IllegalStateException("cannot set the clipboard: " + t.getMessage(), t); }
         System.err.println("bwgate: " + field + " of " + a.word(0) + " is on the clipboard; it is cleared in " + CLIP_SECONDS + "s");
         Thread.sleep(CLIP_SECONDS * 1000L);
-        try { if (value.equals(cb.getData(DataFlavor.stringFlavor))) cb.setContents(new StringSelection(""), null); } catch (Exception ignored) {}
+        try { if (Hotkey.WINDOWS) WinClipboard.clearIf(seq); else if (value.equals(pbpaste())) pbcopy(""); } catch (Throwable ignored) {}
         return 0;
+    }
+
+    static void pbcopy(String text) throws java.io.IOException, InterruptedException {
+        var p = new ProcessBuilder("pbcopy").start();
+        try (var out = p.getOutputStream()) { out.write(text.getBytes(java.nio.charset.StandardCharsets.UTF_8)); }
+        p.waitFor();
+    }
+
+    static String pbpaste() throws java.io.IOException {
+        return new String(new ProcessBuilder("pbpaste").start().getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
     }
 
     /// `--env NAME=<item>[:field]` (repeatable; field defaults to password), then `-- command args`.
